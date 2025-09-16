@@ -10,6 +10,7 @@ import { useCallback, useState } from "react";
 
 import { PlaygroundConnect } from "@/components/PlaygroundConnect";
 import Playground from "@/components/playground/Playground";
+import PlaygroundNew from "@/components/playground/PlaygroundNew";
 import { PlaygroundToast, ToastType } from "@/components/toast/PlaygroundToast";
 import { ConfigProvider, useConfig } from "@/hooks/useConfig";
 import { ConnectionMode, ConnectionProvider, useConnection } from "@/hooks/useConnection";
@@ -48,9 +49,16 @@ export function HomeInner() {
   const {config} = useConfig();
   const { toastMessage, setToastMessage } = useToast();
 
+  const [selectedContact, setSelectedContact] = useState<string | null>(null);
+  const [showContactSelector, setShowContactSelector] = useState(true);
+
   const handleConnect = useCallback(
-    async (c: boolean, mode: ConnectionMode) => {
-      c ? connect(mode) : disconnect();
+    async (c: boolean, mode: ConnectionMode, room_name?: string) => {
+      if (room_name){
+        c ? connect(mode, room_name) : disconnect();
+      }else{
+        c ? connect(mode) : disconnect();
+      }
     },
     [connect, disconnect]
   );
@@ -84,7 +92,7 @@ export function HomeInner() {
         <meta property="og:image:height" content="630" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <main className="relative flex flex-col justify-center px-4 items-center h-full w-full bg-black repeating-square-background">
+      <main className="relative flex flex-col justify-center items-center h-full w-full bg-white repeating-square-background">
         <AnimatePresence>
           {toastMessage && (
             <motion.div
@@ -97,35 +105,46 @@ export function HomeInner() {
             </motion.div>
           )}
         </AnimatePresence>
-        {showPG ? (
-          <LiveKitRoom
-            className="flex flex-col h-full w-full"
-            serverUrl={wsUrl}
-            token={token}
-            connect={shouldConnect}
-            onError={(e) => {
-              setToastMessage({ message: e.message, type: "error" });
-              console.error(e);
-            }}
-          >
-            <Playground
-              themeColors={themeColors}
-              onConnect={(c) => {
-                const m = process.env.NEXT_PUBLIC_LIVEKIT_URL ? "env" : mode;
-                handleConnect(c, m);
-              }}
-            />
-            <RoomAudioRenderer />
-            <StartAudio label="Click to enable audio playback" />
-          </LiveKitRoom>
-        ) : (
-          <PlaygroundConnect
-            accentColor={themeColors[0]}
-            onConnectClicked={(mode) => {
-              handleConnect(true, mode);
-            }}
-          />
-        )}
+          { showPG? (
+              <LiveKitRoom
+                  className="flex flex-col h-full w-full"
+                  serverUrl={wsUrl}
+                  token={token}
+                  connect={shouldConnect}
+                  onError={(e) => {
+                      setToastMessage({ message: e.message, type: "error" });
+                      console.error(e);
+                  }}
+              >
+                {showContactSelector?(
+                <PlaygroundNew
+                    themeColors={themeColors}
+                    onConnect={(c, d, room_name) => {
+                      const m = process.env.NEXT_PUBLIC_LIVEKIT_URL ? "env" : mode;
+                      handleConnect(c, m, room_name);
+                    }}
+                />
+                ):(
+                <Playground
+                    themeColors={themeColors}
+                    onConnect={(c) => {
+                      const m = process.env.NEXT_PUBLIC_LIVEKIT_URL ? "env" : mode;
+                      handleConnect(c, m);
+                    }}
+                />
+                )}
+                <RoomAudioRenderer />
+                <StartAudio label="Click to enable audio playback" />
+              </LiveKitRoom>
+              ) : (
+              <PlaygroundConnect
+                accentColor={themeColors[0]}
+                onConnectClicked={(mode) => {
+                  handleConnect(true, mode);
+                }}
+              />
+            )}
+
       </main>
     </>
   );

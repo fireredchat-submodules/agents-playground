@@ -14,7 +14,7 @@ type TokenGeneratorData = {
   token: string;
   mode: ConnectionMode;
   disconnect: () => Promise<void>;
-  connect: (mode: ConnectionMode) => Promise<void>;
+  connect: (mode: ConnectionMode, room_name?: string) => Promise<void>;
 };
 
 const ConnectionContext = createContext<TokenGeneratorData | undefined>(undefined);
@@ -35,7 +35,7 @@ export const ConnectionProvider = ({
   }>({ wsUrl: "", token: "", shouldConnect: false, mode: "manual" });
 
   const connect = useCallback(
-    async (mode: ConnectionMode) => {
+    async (mode: ConnectionMode, room_name?: string) => {
       let token = "";
       let url = "";
       if (mode === "cloud") {
@@ -55,7 +55,11 @@ export const ConnectionProvider = ({
         }
         url = process.env.NEXT_PUBLIC_LIVEKIT_URL;
         const params = new URLSearchParams();
-        if (config.settings.room_name) {
+        if (room_name){
+          console.log("roomName:" + room_name); // "new-room-name"
+          params.append('roomName', room_name);
+        } else if (config.settings.room_name) {
+          console.log("roomName:" + config.settings.room_name); // "new-room-name"
           params.append('roomName', config.settings.room_name);
         }
         if (config.settings.participant_name) {
@@ -73,6 +77,7 @@ export const ConnectionProvider = ({
     },
     [
       cloudWSUrl,
+      config.settings,
       config.settings.token,
       config.settings.ws_url,
       config.settings.room_name,
@@ -94,7 +99,7 @@ export const ConnectionProvider = ({
         shouldConnect: connectionDetails.shouldConnect,
         mode: connectionDetails.mode,
         connect,
-        disconnect,
+        disconnect
       }}
     >
       {children}
