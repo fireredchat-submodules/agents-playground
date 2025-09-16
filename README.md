@@ -4,6 +4,7 @@ This is a fork of livekit/agents-playground for a simplestic UI
 ### Example Deployment for FireRedChat
 
 ```bash
+cp .env.dev .env.local
 docker run -td --entrypoint "/bin/sh" --name livekitplay --network=host -v your-path-to/agents-playground:your-path-to/agents-playground node:20-alpine
 docker exec -it livekitplay sh
 cd your-path-to/agents-playground
@@ -12,7 +13,7 @@ npm run build
 npm run start -- --port 3000
 ```
 
-example dev configs are included in ***.env.local*** file
+example dev config is in ***.env.dev*** file
 
 # LiveKit Agents Playground
 
