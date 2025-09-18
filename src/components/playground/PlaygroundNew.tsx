@@ -169,7 +169,6 @@ export default function Playground({
 
     // 监听房间连接状态变化
     useEffect(() => {
-        let timer: NodeJS.Timeout;
         let connectingTimeout: NodeJS.Timeout;
         let connectedTimeout: NodeJS.Timeout;
         let agentTimeout: NodeJS.Timeout;
@@ -209,7 +208,6 @@ export default function Playground({
             setCallDuration(0);
         }
         return () => {
-            clearTimeout(timer);
             clearTimeout(connectingTimeout);
             clearTimeout(connectedTimeout);
             clearTimeout(agentTimeout);
